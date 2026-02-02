@@ -1,0 +1,16 @@
+:root {
+  --background-color: #0a0a0a;
+  --cards-products-color: #171717;
+  --primary-color: #6366f1;
+  --primary-text-color: #ededed;
+  --secondary-text-color: #a3a3a3;
+  --cta-buttons-color: #22d3ee;
+  --accent-color: #a855f7;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--primary-text-color);
+  margin: 0;
+  padding: 0;
+}
