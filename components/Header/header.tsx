@@ -7,6 +7,7 @@ import Link from "next/link";
 export default function Header() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
+  const [isDesktopDropdownOpen, setIsDesktopDropdownOpen] = useState(false);
 
   return (
     <header className={styles.header}>
@@ -15,8 +16,15 @@ export default function Header() {
       </Link>
       <div className={styles.desktopNav}>
         <div className={styles.navContainer}>
-          <div className={styles.dropdownContainer}>
-            <button className={styles.dropdownTrigger}>
+          <div
+            className={`${styles.dropdownContainer} ${
+              isDesktopDropdownOpen ? styles.open : ""
+            }`}
+          >
+            <button
+              className={styles.dropdownTrigger}
+              onClick={() => setIsDesktopDropdownOpen(!isDesktopDropdownOpen)}
+            >
               PCs Montados
               <svg
                 width="10"
@@ -24,6 +32,10 @@ export default function Header() {
                 viewBox="0 0 10 6"
                 fill="none"
                 stroke="currentColor"
+                style={{
+                  transform: isDesktopDropdownOpen ? "rotate(180deg)" : "rotate(0)",
+                  transition: "0.2s",
+                }}
               >
                 <path
                   d="M1 1L5 5L9 1"
@@ -34,22 +46,32 @@ export default function Header() {
               </svg>
             </button>
             <div className={styles.dropdownMenu}>
-              <Link href="/pcs?cat=entrada" className={styles.dropdownItem}>
+              <Link
+                href="/pcs?cat=entrada"
+                className={styles.dropdownItem}
+                onClick={() => setIsDesktopDropdownOpen(false)}
+              >
                 Entrada (Até R$ 3k)
               </Link>
               <Link
                 href="/pcs?cat=custo-beneficio"
                 className={styles.dropdownItem}
+                onClick={() => setIsDesktopDropdownOpen(false)}
               >
                 Custo-Benefício
               </Link>
-              <Link href="/pcs?cat=high-end" className={styles.dropdownItem}>
+              <Link
+                href="/pcs?cat=high-end"
+                className={styles.dropdownItem}
+                onClick={() => setIsDesktopDropdownOpen(false)}
+              >
                 High End / 4K
               </Link>
               <div className={styles.separator}></div>
               <Link
                 href="/pcs"
                 className={`${styles.dropdownItem} ${styles.viewAll}`}
+                onClick={() => setIsDesktopDropdownOpen(false)}
               >
                 Ver catálogo completo →
               </Link>
@@ -187,7 +209,7 @@ export default function Header() {
           >
             Guias
           </Link>
-          <div style={{ marginTop: "2rem" }}>
+          <div className={styles.mobileCtaContainer}>
             <Link
               href="/analise"
               className={styles.ctaButton}

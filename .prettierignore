@@ -1,0 +1,24 @@
+# Ignorar dependências e builds
+/node_modules
+/.next
+/build
+/dist
+/out
+
+# Ignorar arquivos de gerenciadores de pacote
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Ignorar arquivos públicos gerados ou estáticos grandes
+/public
+
+# Ignorar arquivos de ambiente
+.env
+.env.local
+.env.*.local
+
+# Ignorar configurações do git e do editor
+.git
+.vscode
+.idea

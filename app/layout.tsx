@@ -21,9 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="pt-BR" className={`${inter.variable} ${jetbrains.variable}`}>
       <body>
         <Header />
-
         <main className="main-content">{children}</main>
-
         <Footer />
       </body>
     </html>

@@ -1,4 +1,5 @@
 .header {
+  margin: 0 15vh;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,11 +18,7 @@
   font-size: 1.8rem;
   font-weight: 800;
   text-decoration: none;
-  background: linear-gradient(
-    90deg,
-    var(--primary-color),
-    var(--cta-buttons-color)
-  );
+  background: linear-gradient( 90deg, var(--primary-color), var(--cta-buttons-color));
   width: fit-content;
   -webkit-background-clip: text;
   background-clip: text;
@@ -78,7 +75,8 @@
   padding: 0;
 }
 
-.dropdownContainer:hover .dropdownTrigger {
+.dropdownContainer:hover .dropdownTrigger,
+.dropdownContainer.open .dropdownTrigger {
   color: var(--primary-text-color);
 }
 
@@ -86,7 +84,7 @@
   position: absolute;
   top: 80%;
   left: -10px;
-  width: 220px;
+  width: 210px;
   background-color: var(--cards-products-color);
   border: 1px solid rgba(30, 41, 59, 0.5);
   border-radius: 8px;
@@ -99,7 +97,7 @@
   z-index: 100;
 }
 
-.dropdownContainer:hover .dropdownMenu {
+.dropdownContainer.open .dropdownMenu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -130,6 +128,8 @@
 .viewAll {
   color: var(--primary-color);
   font-weight: 600;
+  padding: 0.5rem;
+  text-align: center;
 }
 
 .ctaButton {
@@ -163,9 +163,10 @@
 
 .mobileMenuContainer {
   position: absolute;
+  background-color: var(--background-color);
   top: 80px;
-  left: 0;
-  width: 100%;
+  right: 0;
+  width: 40%;
   border-bottom: 1px solid rgba(30, 41, 59, 0.5);
   padding: 1rem 2rem 2rem 2rem;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
@@ -173,6 +174,7 @@
   flex-direction: column;
   gap: 1rem;
   animation: slideDown 0.3s ease-out;
+  z-index: 100;
 }
 
 /* Animação suave de entrada */
@@ -238,6 +240,7 @@
 @media (max-width: 768px) {
   .header {
     padding: 0 1.5rem;
+    margin: 0;
   }
 
   /* Esconde a navegação desktop completa */
@@ -248,5 +251,13 @@
   /* Mostra o botão hambúrguer */
   .hamburgerBtn {
     display: block;
+  }
+
+  .ctaButton {
+    max-width: fit-content;
+  }
+  .mobileCtaContainer {
+    max-width: fit-content;
+    margin: 0 auto;
   }
 }

@@ -9,6 +9,7 @@
 }
 
 body {
+  font-family: var(--font-inter, sans-serif);;
   background-color: var(--background-color);
   color: var(--primary-text-color);
   margin: 0;
