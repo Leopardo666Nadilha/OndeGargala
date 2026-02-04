@@ -6,6 +6,7 @@
   --secondary-text-color: #a3a3a3;
   --cta-buttons-color: #22d3ee;
   --accent-color: #a855f7;
+  --hero-background-color: linear-gradient(135deg, #312e81 0%, #0e7490 100%);
 }
 
 body {

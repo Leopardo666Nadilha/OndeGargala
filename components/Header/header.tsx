@@ -86,7 +86,7 @@ export default function Header() {
           </Link>
         </div>
         <Link href="/analise" className={styles.ctaButton}>
-          Verificar Gargalo
+          Saiba mais
         </Link>
       </div>
 
@@ -209,16 +209,6 @@ export default function Header() {
           >
             Guias
           </Link>
-          <div className={styles.mobileCtaContainer}>
-            <Link
-              href="/analise"
-              className={styles.ctaButton}
-              style={{ display: "block", textAlign: "center", width: "100%" }}
-              onClick={() => setIsMobileOpen(false)}
-            >
-              Verificar Gargalo
-            </Link>
-          </div>
         </div>
       )}
     </header>
