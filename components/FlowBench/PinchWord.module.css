@@ -1,0 +1,40 @@
+.word {
+  display: inline-block;
+}
+
+.letters {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.letter {
+  display: inline-block;
+  font-stretch: 100%;
+  animation: pinch 5.2s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--i) * 140ms + 1.4s);
+}
+
+/* O aperto passa letra por letra; a letra apertada esquenta. */
+@keyframes pinch {
+  0%,
+  18%,
+  100% {
+    font-stretch: 100%;
+    color: inherit;
+  }
+  7% {
+    font-stretch: 75%;
+    color: var(--heat);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none;
+  }
+
+  .letter:nth-child(4) {
+    color: var(--heat);
+    font-stretch: 75%;
+  }
+}
