@@ -1,0 +1,240 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2.5rem, 6vw, 7rem);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(5rem, 14vh, 9rem) var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.aside {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--header-h) + 2rem);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.title {
+  margin-top: 1.25rem;
+  font-size: clamp(2.6rem, 5.5vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 96;
+}
+
+/* -------------------------------------------------------------- Passos */
+
+.track {
+  position: relative;
+  padding-left: 2.5rem;
+}
+
+.steps {
+  display: grid;
+  gap: clamp(3.5rem, 9vh, 6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Trilho que se preenche conforme a rolagem. */
+.rail {
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--flow), var(--flow) 70%, var(--heat));
+  transform-origin: top;
+  transform: scaleY(1);
+}
+
+.node {
+  position: absolute;
+  top: 0.45rem;
+  left: calc(-2.5rem - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1px solid var(--flow);
+}
+
+.step:last-of-type .node {
+  border-color: var(--heat);
+  background: var(--heat);
+}
+
+.step {
+  position: relative;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.index {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+.glyph {
+  width: 120px;
+  height: 48px;
+  overflow: visible;
+}
+
+.wall {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.ring {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.ringOn {
+  stroke: var(--flow);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.scan {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px var(--flow));
+  animation: scan 3s var(--ease-in-out) infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateX(4px);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(116px);
+    opacity: 0;
+  }
+}
+
+.hot {
+  stroke: var(--heat);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--heat));
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.stepTitle {
+  margin-top: 1.25rem;
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.stepBody {
+  max-width: 46ch;
+  margin-top: 0.85rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* Animações ligadas à rolagem, onde o navegador suporta. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rail::after {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 65%;
+    }
+
+    .step {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (max-width: 860px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+  }
+
+  .track {
+    padding-left: 1.75rem;
+  }
+
+  .node {
+    left: calc(-1.75rem - 3px);
+  }
+}
