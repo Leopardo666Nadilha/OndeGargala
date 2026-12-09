@@ -1,216 +1,261 @@
 "use client";
 
-import { useState } from "react";
-import styles from "./Header.module.css";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import styles from "./Header.module.css";
+
+const BUILDS = [
+  { href: "/pcs?cat=entrada", name: "Entrada", meta: "até R$ 3 mil" },
+  {
+    href: "/pcs?cat=custo-beneficio",
+    name: "Custo-benefício",
+    meta: "equilíbrio",
+  },
+  { href: "/pcs?cat=high-end", name: "High end", meta: "4K" },
+];
+
+const LINKS = [
+  { href: "/ranking", label: "Ranking" },
+  { href: "/guias", label: "Guias" },
+];
+
+/** Marca: um tubo com um estreitamento no meio. */
+function Mark() {
+  return (
+    <svg
+      className={styles.mark}
+      viewBox="0 0 28 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        className={styles.markWall}
+        d="M1 3 C9 3 11 8 14 8 C17 8 19 3 27 3"
+      />
+      <path
+        className={styles.markWall}
+        d="M1 17 C9 17 11 12 14 12 C17 12 19 17 27 17"
+      />
+      <circle className={styles.markDot} cx="14" cy="10" r="1.6" />
+    </svg>
+  );
+}
 
 export default function Header() {
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
-  const [isDesktopDropdownOpen, setIsDesktopDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [buildsOpen, setBuildsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Some ao rolar para baixo, volta ao rolar para cima.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled(y > 8);
+        setHidden(y > 240 && y > lastY);
+        lastY = y;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  // Fecha o dropdown ao clicar fora ou apertar Esc.
+  useEffect(() => {
+    if (!buildsOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!dropdownRef.current?.contains(event.target as Node))
+        setBuildsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setBuildsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [buildsOpen]);
+
+  // Menu do celular: trava a rolagem, fecha com Esc e ao voltar pro desktop.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const wide = window.matchMedia("(min-width: 861px)");
+    const onWide = () => wide.matches && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [menuOpen]);
+
+  const closeAll = () => {
+    setMenuOpen(false);
+    setBuildsOpen(false);
+  };
 
   return (
-    <header className={styles.header}>
-      <Link href="/" className={styles.title}>
-        Onde gargala?
-      </Link>
-      <div className={styles.desktopNav}>
-        <div className={styles.navContainer}>
+    <header
+      className={styles.header}
+      data-scrolled={scrolled || menuOpen || undefined}
+      data-hidden={(hidden && !menuOpen && !buildsOpen) || undefined}
+    >
+      <div className={styles.bar}>
+        <Link href="/" className={styles.brand} onClick={closeAll}>
+          <Mark />
+          <span>
+            onde gargala<span className={styles.q}>?</span>
+          </span>
+        </Link>
+
+        <nav className={styles.nav} aria-label="Principal">
           <div
-            className={`${styles.dropdownContainer} ${
-              isDesktopDropdownOpen ? styles.open : ""
-            }`}
+            ref={dropdownRef}
+            className={styles.dropdown}
+            data-open={buildsOpen || undefined}
+            onMouseEnter={() => setBuildsOpen(true)}
+            onMouseLeave={() => setBuildsOpen(false)}
+            onBlur={(event) => {
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                )
+              ) {
+                setBuildsOpen(false);
+              }
+            }}
           >
             <button
-              className={styles.dropdownTrigger}
-              onClick={() => setIsDesktopDropdownOpen(!isDesktopDropdownOpen)}
+              type="button"
+              className={styles.link}
+              aria-expanded={buildsOpen}
+              aria-controls="menu-pcs"
+              onClick={(event) =>
+                // Com mouse o hover já abriu: o clique só confirma.
+                // Pelo teclado (detail 0) o clique alterna.
+                setBuildsOpen((open) => (event.detail > 0 ? true : !open))
+              }
             >
-              PCs Montados
+              PCs montados
               <svg
-                width="10"
+                className={styles.caret}
+                width="9"
                 height="6"
                 viewBox="0 0 10 6"
                 fill="none"
-                stroke="currentColor"
-                style={{
-                  transform: isDesktopDropdownOpen ? "rotate(180deg)" : "rotate(0)",
-                  transition: "0.2s",
-                }}
+                aria-hidden="true"
               >
                 <path
                   d="M1 1L5 5L9 1"
+                  stroke="currentColor"
                   strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
             </button>
-            <div className={styles.dropdownMenu}>
-              <Link
-                href="/pcs?cat=entrada"
-                className={styles.dropdownItem}
-                onClick={() => setIsDesktopDropdownOpen(false)}
-              >
-                Entrada (Até R$ 3k)
-              </Link>
-              <Link
-                href="/pcs?cat=custo-beneficio"
-                className={styles.dropdownItem}
-                onClick={() => setIsDesktopDropdownOpen(false)}
-              >
-                Custo-Benefício
-              </Link>
-              <Link
-                href="/pcs?cat=high-end"
-                className={styles.dropdownItem}
-                onClick={() => setIsDesktopDropdownOpen(false)}
-              >
-                High End / 4K
-              </Link>
-              <div className={styles.separator}></div>
-              <Link
-                href="/pcs"
-                className={`${styles.dropdownItem} ${styles.viewAll}`}
-                onClick={() => setIsDesktopDropdownOpen(false)}
-              >
-                Ver catálogo completo →
+
+            <div id="menu-pcs" className={styles.panel}>
+              <ul className={styles.panelList}>
+                {BUILDS.map((build) => (
+                  <li key={build.href}>
+                    <Link
+                      href={build.href}
+                      className={styles.panelItem}
+                      onClick={closeAll}
+                    >
+                      <span>{build.name}</span>
+                      <span className={styles.panelMeta}>{build.meta}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/pcs" className={styles.panelAll} onClick={closeAll}>
+                Ver catálogo completo <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
 
-          <Link href="/ranking" className={styles.pclink}>
-            Ranking PC
-          </Link>
-          <Link href="/guias" className={styles.pclink}>
-            Guias
-          </Link>
-        </div>
-        <Link href="/analise" className={styles.ctaButton}>
+          {LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={styles.link}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <Link href="/analise" className={styles.cta}>
           Saiba mais
         </Link>
+
+        <button
+          type="button"
+          className={styles.burger}
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+        </button>
       </div>
 
-      {/* BOTÃO HAMBÚRGUER (Só aparece no Mobile via CSS) */}
-      <button
-        className={styles.hamburgerBtn}
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        aria-label="Abrir menu"
+      <div
+        id="menu-mobile"
+        className={styles.sheet}
+        data-open={menuOpen || undefined}
+        inert={!menuOpen}
       >
-        {/* Muda ícone se estiver aberto ou fechado */}
-        {isMobileOpen ? (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              d="M18 6L6 18M6 6l12 12"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              d="M4 6h16M4 12h16M4 18h16"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-      </button>
-
-      {/* MENU MOBILE EXPANDIDO */}
-      {/* Essa div só existe se isMobileOpen for true */}
-      {isMobileOpen && (
-        <div className={styles.mobileMenuContainer}>
-          {/* Accordion PCs Montados */}
-          <div className={styles.mobileAccordion}>
-            <button
-              onClick={() => setIsSubMenuOpen(!isSubMenuOpen)}
-              className={styles.mobileAccordionTrigger}
-            >
-              PCs Montados
-              <svg
-                width="12"
-                height="8"
-                viewBox="0 0 10 6"
-                fill="none"
-                stroke="currentColor"
-                style={{
-                  transform: isSubMenuOpen ? "rotate(180deg)" : "rotate(0)",
-                  transition: "0.2s",
-                }}
-              >
-                <path
-                  d="M1 1L5 5L9 1"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            {isSubMenuOpen && (
-              <div className={styles.mobileSubMenu}>
-                <Link
-                  href="/pcs?cat=entrada"
-                  className={styles.mobileLink}
-                  onClick={() => setIsMobileOpen(false)}
-                >
-                  Entrada
+        <nav aria-label="Menu" className={styles.sheetNav}>
+          <p className={styles.sheetLabel}>PCs montados</p>
+          <ul className={styles.sheetBuilds}>
+            {BUILDS.map((build) => (
+              <li key={build.href}>
+                <Link href={build.href} onClick={closeAll}>
+                  {build.name}
+                  <span className={styles.panelMeta}>{build.meta}</span>
                 </Link>
-                <Link
-                  href="/pcs?cat=custo-beneficio"
-                  className={styles.mobileLink}
-                  onClick={() => setIsMobileOpen(false)}
-                >
-                  Custo-Benefício
+              </li>
+            ))}
+            <li>
+              <Link href="/pcs" onClick={closeAll} className={styles.sheetAll}>
+                Ver todos →
+              </Link>
+            </li>
+          </ul>
+          <ul className={styles.sheetLinks}>
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} onClick={closeAll}>
+                  {link.label}
                 </Link>
-                <Link
-                  href="/pcs?cat=high-end"
-                  className={styles.mobileLink}
-                  onClick={() => setIsMobileOpen(false)}
-                >
-                  High End
-                </Link>
-                <Link
-                  href="/pcs"
-                  className={styles.mobileLink}
-                  style={{ color: "#818cf8" }}
-                  onClick={() => setIsMobileOpen(false)}
-                >
-                  Ver Todos
-                </Link>
-              </div>
-            )}
-          </div>
-          <Link
-            href="/ranking"
-            className={styles.mobileLink}
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Ranking PC
-          </Link>
-          <Link
-            href="/guias"
-            className={styles.mobileLink}
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Guias
-          </Link>
-        </div>
-      )}
+              </li>
+            ))}
+            <li>
+              <Link href="/analise" onClick={closeAll}>
+                Saiba mais
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }
