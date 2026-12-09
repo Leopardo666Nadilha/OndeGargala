@@ -1,0 +1,105 @@
+.footer {
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tagline nav"
+    "legal legal"
+    "wordmark wordmark";
+  gap: 2.5rem 2rem;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 9vh, 6rem) var(--gutter) 0;
+}
+
+.tagline {
+  grid-area: tagline;
+  max-width: 30ch;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.tagline span {
+  color: var(--muted);
+}
+
+.nav {
+  grid-area: nav;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  text-align: right;
+}
+
+.link {
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.link:hover {
+  color: var(--paper);
+}
+
+/* Assinatura gigante que aperta no meio, cortada pela borda inferior. */
+.wordmark {
+  grid-area: wordmark;
+  margin: 0.5rem 0 -0.14em;
+  font-size: clamp(3.5rem, 14.5vw, 13.5rem);
+  font-weight: 800;
+  font-stretch: 100%;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  user-select: none;
+  transition:
+    font-stretch 0.9s var(--ease-out),
+    -webkit-text-stroke-color 0.6s;
+}
+
+.wordmark span {
+  -webkit-text-stroke-color: rgba(255, 90, 31, 0.55);
+}
+
+.footer:hover .wordmark {
+  font-stretch: 80%;
+  -webkit-text-stroke-color: rgba(236, 232, 223, 0.4);
+}
+
+.legal {
+  grid-area: legal;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tagline"
+      "nav"
+      "legal"
+      "wordmark";
+  }
+
+  .nav {
+    text-align: left;
+  }
+}
