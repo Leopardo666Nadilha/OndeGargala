@@ -1,0 +1,97 @@
+.profile {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+  overflow: visible;
+}
+
+.body {
+  fill: rgba(236, 232, 223, 0.03);
+}
+
+.wall {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hot {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ring,
+.ringHot {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ring {
+  stroke: rgba(143, 227, 208, 0.45);
+  stroke-dasharray: 2 3;
+}
+
+.ringHot {
+  stroke: var(--heat);
+}
+
+/* Varredura que atravessa o tubo quando o card recebe hover/foco. */
+.scan {
+  stroke: var(--paper);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+:global(.build-card):hover .scan,
+:global(.build-card):focus-within .scan {
+  animation: scan 1.1s var(--ease-in-out);
+}
+
+@keyframes scan {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  20%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(240px);
+  }
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--faint);
+}
+
+.legend span {
+  margin-left: 0.4em;
+  color: var(--muted);
+}
+
+.legend [data-neck] {
+  color: var(--heat);
+}
+
+.legend [data-neck] span {
+  color: var(--heat);
+}
