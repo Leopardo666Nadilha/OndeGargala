@@ -141,3 +141,37 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------ View transitions
+ * Classes usadas pelos <ViewTransition> do catálogo (filtro por categoria).
+ */
+::view-transition-group(.card-move) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(.card-exit):only-child {
+  animation: vt-card-out 0.22s ease-in both;
+}
+
+/* O trecho ativo do filtro desliza com um leve "quique", como um cano elástico. */
+::view-transition-group(.filter-indicator) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.34, 1.35, 0.5, 1);
+}
+
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
