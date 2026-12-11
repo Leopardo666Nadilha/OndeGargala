@@ -143,7 +143,7 @@ select {
 }
 
 /* ------------------------------------------------------ View transitions
- * Classes usadas pelos <ViewTransition> do catálogo (filtro por categoria).
+ * Usadas pelo catálogo (filtro por categoria).
  */
 ::view-transition-group(.card-move) {
   animation-duration: 0.55s;
@@ -154,10 +154,15 @@ select {
   animation: vt-card-out 0.22s ease-in both;
 }
 
-/* O trecho ativo do filtro desliza com um leve "quique", como um cano elástico. */
-::view-transition-group(.filter-indicator) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.34, 1.35, 0.5, 1);
+/* O filtro anima o próprio destaque; na transição da página ele só aparece
+   no estado novo, sem crossfade (senão o destaque antigo "fantasma"). */
+::view-transition-group(catalog-filter),
+::view-transition-new(catalog-filter) {
+  animation: none;
+}
+
+::view-transition-old(catalog-filter) {
+  display: none;
 }
 
 @keyframes vt-card-out {
